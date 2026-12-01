@@ -2,37 +2,42 @@ class Movie {
   final int id;
   final String title;
   final String overview;
-  final String? posterPath;
-  final String? backdropPath;
+  final String posterPath;
   final double voteAverage;
   final String releaseDate;
+  final String mediaType; // 'movie' veya 'tv'
 
-  const Movie({
+  Movie({
     required this.id,
     required this.title,
     required this.overview,
-    this.posterPath,
-    this.backdropPath,
+    required this.posterPath,
     required this.voteAverage,
-    required this.releaseDate,
+    this.releaseDate = '',
+    this.mediaType = 'movie',
   });
 
-  String? get fullPosterUrl =>
-      posterPath != null ? 'https://image.tmdb.org/t/p/w500$posterPath' : null;
+  String get posterUrl => posterPath.isNotEmpty
+      ? 'https://image.tmdb.org/t/p/w500$posterPath'
+      : '';
 
-  String? get fullBackdropUrl => backdropPath != null
-      ? 'https://image.tmdb.org/t/p/w780$backdropPath'
-      : null;
+  // home_screen.dart içindeki mevcut kullanımla uyumluluk için
+  String get fullPosterUrl => posterUrl;
+  String get PosterUrl => posterUrl;
 
-  factory Movie.fromJson(Map<String, dynamic> json) {
+  factory Movie.fromJson(
+    Map<String, dynamic> json, {
+    String mediaType = 'movie',
+  }) {
     return Movie(
-      id: (json['id'] as num?)?.toInt() ?? 0,
-      title: (json['title'] ?? json['original_title'] ?? 'Başlıksız Film').toString(),
+      id: json['id'] ?? 0,
+      title: (json['title'] ?? json['name'] ?? 'Başlıksız').toString(),
       overview: (json['overview'] ?? '').toString(),
-      posterPath: json['poster_path']?.toString(),
-      backdropPath: json['backdrop_path']?.toString(),
+      posterPath: (json['poster_path'] ?? '').toString(),
       voteAverage: (json['vote_average'] as num?)?.toDouble() ?? 0.0,
-      releaseDate: (json['release_date'] ?? '').toString(),
+      releaseDate:
+          (json['release_date'] ?? json['first_air_date'] ?? '').toString(),
+      mediaType: mediaType,
     );
   }
 }
